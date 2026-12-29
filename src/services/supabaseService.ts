@@ -263,15 +263,14 @@ export class ProductService {
         if (updates.image !== undefined) dbUpdates.image_url = [updates.image]
         if (updates.rating !== undefined) dbUpdates.rating = updates.rating
         if (updates.reviews !== undefined) dbUpdates.reviews = updates.reviews
-        if (updates.in_stock !== undefined) dbUpdates.in_stock = updates.in_stock
+        // Stock fields (in_stock, size_stock, stock_quantity) are derived from the stock ledger and
+        // are never written from the client; change stock only via restock / transfer / correct count.
         if (updates.isNew !== undefined) dbUpdates.is_new = updates.isNew
         if (updates.isOnSale !== undefined) dbUpdates.is_on_sale = updates.isOnSale
         if (updates.discount !== undefined) dbUpdates.discount = updates.discount
         if (updates.sizes !== undefined) dbUpdates.sizes = updates.sizes
         if (updates.colors !== undefined) dbUpdates.colors = updates.colors
         if (updates.tags !== undefined) dbUpdates.tags = updates.tags
-        if (updates.size_stock !== undefined) dbUpdates.size_stock = updates.size_stock
-        if (updates.stockQuantity !== undefined) dbUpdates.stock_quantity = updates.stockQuantity
 
         const { data, error } = await supabase
           .from('products')

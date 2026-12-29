@@ -3,14 +3,13 @@ import { X, Package } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { supabase } from '@/lib/supabase'
 import { Product } from '@/types'
+import { unitCostFor } from '@/features/admin/lib/stockOps'
 
 interface RestockModalProps {
   product: Product
   onClose: () => void
   onSuccess: () => void
 }
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess }) => {
   // Per-size quantities — keyed by size name, value is string so inputs stay controlled
@@ -22,9 +21,11 @@ const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess
   // TODO: location picker once hub UI exists
   const [kumasiId, setKumasiId]   = useState<string | null>(null)
 
-  const [unitCost, setUnitCost]   = useState('')
+  // Unit cost is fixed per category (shirts 150, slippers 100) so profit/COGS stay consistent
+  const unitCostNum = unitCostFor(product)
+  const [accraId, setAccraId]   = useState<string | null>(null)
+  const [alsoToHub, setAlsoToHub] = useState(false)
   const [note, setNote]           = useState('')
-  const [date, setDate]           = useState(today())
   const [saving, setSaving]       = useState(false)
   const [error, setError]         = useState('')  // pre-submit validation only
   // Per-size results shown after the submit loop completes
@@ -42,6 +43,8 @@ const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess
         .eq('name', 'Kumasi')
         .single()
       if (loc?.id) setKumasiId(loc.id)
+      const { data: acc } = await supabase!.from('locations').select('id').eq('name', 'Accra').single()
+      if (acc?.id) setAccraId(acc.id)
 
       const { data } = await supabase!
         .from('products')
@@ -85,19 +88,16 @@ const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess
   const totalUnits = Object.values(sizeQtys)
     .reduce((sum, v) => sum + (parseInt(v) || 0), 0)
 
-  const totalCost = unitCost && totalUnits > 0
-    ? (totalUnits * parseFloat(unitCost)).toFixed(2)
-    : null
+  const totalCost = totalUnits > 0 ? (totalUnits * unitCostNum).toFixed(2) : null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setSizeResults([])
 
-    const unitCostNum = parseFloat(unitCost)
-    if (!unitCostNum || unitCostNum <= 0) { setError('Unit cost must be greater than 0'); return }
     if (totalUnits < 1) { setError('Enter at least 1 unit for one size'); return }
     if (!kumasiId) { setError('Could not resolve location. Please try again.'); return }
+    if (alsoToHub && !accraId) { setError('Could not resolve the Accra hub. Please try again.'); return }
 
     setSaving(true)
 
@@ -120,8 +120,17 @@ const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess
             p_unit_cost:   unitCostNum,
           })
         if (rpcErr) throw new Error(rpcErr.message)
+        // Optionally move the same units on to the hub; recorded as a separate ledger transfer
+        if (alsoToHub && accraId) {
+          const { error: trErr } = await supabase!.rpc('transfer_stock', {
+            p_product_id: product.id, p_size: size,
+            p_from_location_id: kumasiId, p_to_location_id: accraId,
+            p_qty: qty, p_note: note.trim() || 'Restock sent to hub',
+          })
+          if (trErr) throw new Error(`Restocked at Kumasi, but transfer to Accra failed: ${trErr.message}`)
+        }
         // Success: patch local stockLevels immediately so display reflects reality
-        setStockLevels(prev => ({ ...prev, [size]: (prev[size] ?? 0) + qty }))
+        setStockLevels(prev => ({ ...prev, [size]: (prev[size] ?? 0) + (alsoToHub ? 0 : qty) }))
         // Clear input for this size to prevent double-submitting on retry
         setSizeQtys(prev => ({ ...prev, [size]: '' }))
         results.push({ size, success: true })
@@ -192,7 +201,7 @@ const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess
                         {size}
                       </label>
                       <p className="text-xs text-gray-400 text-center mb-1">
-                        on-hand: {loadingSizes ? '…' : (stockLevels[size] ?? 0)}
+                        Kumasi on-hand: {loadingSizes ? '…' : (stockLevels[size] ?? 0)}
                       </p>
                       <input
                         type="number"
@@ -213,20 +222,17 @@ const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess
               )}
             </div>
 
-            {/* Unit cost */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                Unit Cost (GHS) <span className="text-red-500">*</span>
-                <span className="text-gray-400 font-normal ml-1">— shared across all sizes</span>
-              </label>
-              <input
-                type="number" min="0.01" step="0.01" required
-                value={unitCost}
-                onChange={e => setUnitCost(e.target.value)}
-                placeholder="e.g. 120.00"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-              />
+            {/* Unit cost (fixed) */}
+            <div className="flex items-center justify-between text-xs bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+              <span className="text-gray-600 font-medium">Unit cost (fixed)</span>
+              <span className="font-bold text-gray-800">GHS {unitCostNum.toFixed(2)}</span>
             </div>
+
+            {/* Send on to hub */}
+            <label className="flex items-start gap-2 text-xs text-gray-700 bg-primary-50 border border-primary-100 rounded-lg px-3 py-2 cursor-pointer">
+              <input type="checkbox" checked={alsoToHub} onChange={e => setAlsoToHub(e.target.checked)} className="mt-0.5" />
+              <span>Also move these units to the hub (Accra). Stock arrives at Kumasi first and the transfer is logged separately.</span>
+            </label>
 
             {/* Total cost banner */}
             {totalCost && (
@@ -244,17 +250,6 @@ const RestockModal: React.FC<RestockModalProps> = ({ product, onClose, onSuccess
                 value={note}
                 onChange={e => setNote(e.target.value)}
                 placeholder="e.g. New supplier delivery"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-              />
-            </div>
-
-            {/* Date */}
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Date</label>
-              <input
-                type="date"
-                value={date}
-                onChange={e => setDate(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               />
             </div>
