@@ -38,7 +38,7 @@ const ProductCarousel = ({
 
   if (isLoading) {
     return (
-      <section className={`py-8 ${className}`}>
+      <section className={`py-8 overflow-x-clip ${className}`}>
         <div className="container mx-auto px-4">
           <div className="flex justify-between items-center mb-8">
             <div className="h-8 w-48 bg-gray-200 rounded animate-pulse"></div>
@@ -59,7 +59,7 @@ const ProductCarousel = ({
   }
 
   return (
-    <section className={`py-8 ${className}`}>
+    <section className={`py-8 overflow-x-clip ${className}`}>
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <motion.div
