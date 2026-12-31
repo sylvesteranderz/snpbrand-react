@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Package, Clock, CheckCircle, XCircle, ArrowLeft } from 'lucide-react'
+import { Package, ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '@/utils/currency'
 import { useAuth } from '@/features/auth/hooks/useAuthSupabase'
 import { OrderService } from '@/services/supabaseService'
+import { getOrderStatusView } from '@/features/orders/lib/orderStatus'
 
 interface OrderItem {
   id: string
@@ -18,7 +19,10 @@ interface Order {
   id: string
   orderNumber: string
   date: string
-  status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+  status: string
+  paymentStatus: string
+  paymentMethod: string
+  deliveryMethod?: string
   total: number
   items: OrderItem[]
 }
@@ -26,6 +30,7 @@ interface Order {
 const Orders = () => {
   const { user } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -38,63 +43,23 @@ const Orders = () => {
             orderNumber: order.order_number, // Map order_number to display ID if preferred, or keep id
             date: order.created_at,
             status: order.status,
+            paymentStatus: order.payment_status,
+            paymentMethod: order.payment_method,
+            deliveryMethod: order.shipping_address?.delivery_method,
             total: order.total_amount,
             items: order.items || []
           }))
           setOrders(mappedOrders)
         } catch (error) {
           console.error('Error fetching orders:', error)
+        } finally {
+          setLoading(false)
         }
       }
     }
 
     fetchOrders()
   }, [user?.id])
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'delivered':
-        return <CheckCircle className="w-5 h-5 text-green-500" />
-      case 'shipped':
-        return <Package className="w-5 h-5 text-blue-500" />
-      case 'processing':
-        return <Clock className="w-5 h-5 text-primary-500" />
-      case 'cancelled':
-        return <XCircle className="w-5 h-5 text-red-500" />
-      default:
-        return <Clock className="w-5 h-5 text-gray-500" />
-    }
-  }
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'delivered':
-        return 'Delivered'
-      case 'shipped':
-        return 'Shipped'
-      case 'processing':
-        return 'Processing'
-      case 'cancelled':
-        return 'Cancelled'
-      default:
-        return 'Unknown'
-    }
-  }
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'delivered':
-        return 'text-green-500'
-      case 'shipped':
-        return 'text-blue-500'
-      case 'processing':
-        return 'text-primary-500'
-      case 'cancelled':
-        return 'text-red-500'
-      default:
-        return 'text-gray-500'
-    }
-  }
 
   return (
     <motion.div
@@ -127,7 +92,9 @@ const Orders = () => {
 
         {/* Orders List */}
         <div className="space-y-6">
-          {orders.length === 0 ? (
+          {loading ? (
+            <p className="text-center py-12 text-gray-600">Loading your orders...</p>
+          ) : orders.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -161,12 +128,9 @@ const Orders = () => {
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="flex items-center space-x-2 mb-1">
-                      {getStatusIcon(order.status)}
-                      <span className={`font-medium ${getStatusColor(order.status)}`}>
-                        {getStatusText(order.status)}
-                      </span>
-                    </div>
+                    <span className={`inline-block px-3 py-1 mb-1 text-xs font-medium rounded-full ${getOrderStatusView(order).badge}`}>
+                      {getOrderStatusView(order).label}
+                    </span>
                     <div className="text-lg font-semibold text-gray-900">
                       {formatPrice(order.total)}
                     </div>
@@ -199,7 +163,7 @@ const Orders = () => {
                 <div className="flex items-center justify-between mt-4 pt-4 border-t">
                   <div className="flex space-x-3">
                     <Link
-                      to={`/order-tracking/${order.id}`}
+                      to={`/order-tracking/${order.orderNumber}`}
                       className="text-sm text-primary-500 hover:text-primary-600 font-medium"
                     >
                       Track Order

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import Header from '@/features/common/components/Header'
@@ -90,8 +90,9 @@ const AppContent = () => {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order-confirmation" element={<div>Order Confirmation</div>} />
           <Route path="/order-tracking/:orderNumber" element={<OrderTracking />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/orders" element={<Orders />} />
+          <Route path="/account" element={<ProtectedRoute requireLogin><Account /></ProtectedRoute>} />
+          <Route path="/orders" element={<ProtectedRoute requireLogin><Orders /></ProtectedRoute>} />
+          <Route path="/account/orders" element={<Navigate to="/orders" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/verification-pending" element={<VerificationPending />} />
