@@ -25,6 +25,7 @@ const LuxuryHeroSection = () => {
     title?: string
     titleHighlight?: string
     subtitle?: string
+    /** Prices here are typed by hand: update them when product prices change */
     description?: string
     image?: string
     /**
@@ -46,7 +47,7 @@ const LuxuryHeroSection = () => {
       title: 'SnP BRAND',
       titleHighlight: 'Step',
       subtitle: "With Style",
-      description: 'Style that rises to make every eye fall',
+      description: 'Handmade in Ghana, from ₵150. Free pickup at Legon and KNUST.',
       image: '/images/SnPimage-1000.webp',
       panel: { image: '/images/SnPimage-trimmed.webp', alt: 'SnP Brand green cross-strap slippers', style: 'cutout' },
       buttonText: 'SHOP NOW',
@@ -63,7 +64,7 @@ const LuxuryHeroSection = () => {
       // title: 'SnP BRAND',
       titleHighlight: 'Complete',
       subtitle: "Your Look",
-      // description: 'Style from head to toe with SnP Brand',
+      description: 'Top and slippers, ₵430 for both.',
       buttonText: 'SHOP THE COLLECTION',
     },
     {
@@ -72,7 +73,7 @@ const LuxuryHeroSection = () => {
       title: 'SnP BRAND',
       titleHighlight: 'Premium',
       subtitle: "WALK DON'T HIDE",
-      description: 'Style that rises to make every eye fall',
+      description: 'Handmade slippers, ₵180. Tops, ₵250.',
       panel: { image: '/images/SlippersBg-1920.webp', alt: 'Cream and black woven cross-strap slippers', style: 'photo', position: '50% 38%' },
       mobileImage: '/images/Background2-1080.webp',
       // Sized and shifted up so the face clears the text on short screens
@@ -90,8 +91,8 @@ const LuxuryHeroSection = () => {
       fullscreen: true,
       title: 'SnP BRAND',
       titleHighlight: 'SLIDES',
-      subtitle: "Feel and walk confidently",
-      description: 'Style that rises to make every eye fall',
+      subtitle: "One pair. Every plan.",
+      description: 'From lectures to linking up.',
       panel: { image: '/images/FeetBackground-1920.webp', alt: 'Woven slipper worn on a wooden stool', style: 'photo', position: '50% 25%' },
       mobileImage: '/images/FeetBackground-1920.webp',
       // Keeps the whole slipper in frame, above the text
