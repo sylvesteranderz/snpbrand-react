@@ -126,7 +126,7 @@ serve(async (req) => {
                   <td style="padding: 6px 16px; border-left: 1px solid #eee; width: 33.33%;">
                     <p style="margin: 4px 0; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">QUESTIONS?</p>
                     <p style="margin: 4px 0; color: #1a1a1a; font-size: 14px; font-weight: 600;">WhatsApp us</p>
-                    <p style="margin: 2px 0; color: #555; font-size: 13px;">${Deno.env.get('BUSINESS_WHATSAPP') ?? '+233 53 525 7601'}</p>
+                    <p style="margin: 2px 0; color: #555; font-size: 13px;">+233 24 324 0155</p>
                   </td>
                 </tr>
               </table>
