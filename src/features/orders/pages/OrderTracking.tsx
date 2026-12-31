@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { CheckCircle, Circle, ArrowLeft, RefreshCw } from 'lucide-react'
+import { CheckCircle, Circle, ArrowLeft, RefreshCw, MapPin, Clock } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { formatPrice } from '@/utils/currency'
 import { OrderService } from '@/services/supabaseService'
 import { useAuth } from '@/features/auth/hooks/useAuthSupabase'
 import { getOrderStatusView, getPaymentLabel, isPaid } from '@/features/orders/lib/orderStatus'
+import { DELIVERY_TIME, getPickupPoint } from '@/features/orders/lib/fulfilment'
+import WhatsAppButton from '@/features/orders/components/WhatsAppButton'
 
 interface OrderData {
   orderNumber: string
@@ -14,6 +16,7 @@ interface OrderData {
   paymentStatus: string
   paymentMethod: string
   deliveryMethod?: string
+  city?: string
   total: number
   items: Array<{
     id: string
@@ -47,6 +50,7 @@ const OrderTracking = () => {
           status: data.status,
           paymentStatus: data.payment_status,
           deliveryMethod: data.shipping_address?.delivery_method || undefined,
+          city: data.shipping_address?.city || undefined,
           items: (data.items || []).map((item: any, idx: number) => ({
             id: `${data.order_number}-${idx}`,
             name: item.name,
@@ -138,6 +142,11 @@ const OrderTracking = () => {
     steps.push({ label: order.deliveryMethod === 'pickup' ? 'Picked up' : 'Delivered', done: delivered })
   }
 
+  const isPickup = order.deliveryMethod === 'pickup'
+  const pickupPoint = isPickup ? getPickupPoint(order.city) : undefined
+  // Only promise a time for orders we are actually going to send
+  const onItsWay = !delivered && !stopped && (paid || order.paymentMethod === 'pay_on_delivery')
+
   // The total is the items, plus a gift bag or minus a discount if there was one
   const itemsTotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
   const hasItems = order.items.length > 0
@@ -224,6 +233,21 @@ const OrderTracking = () => {
                   </li>
                 ))}
               </ol>
+
+              {onItsWay && (
+                <div className="mt-6 pt-6 border-t space-y-3 text-gray-700">
+                  <p className="flex items-start gap-3">
+                    <Clock className="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" />
+                    <span>{isPickup ? 'Usually ready for pickup' : 'Usually arrives'} {DELIVERY_TIME} after ordering.</span>
+                  </p>
+                  {pickupPoint && (
+                    <p className="flex items-start gap-3">
+                      <MapPin className="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" />
+                      <span>Pickup point: <strong>{pickupPoint}</strong></span>
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Order Items */}
@@ -288,7 +312,7 @@ const OrderTracking = () => {
                 )}
                 {order.deliveryMethod === 'pickup' && (
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Campus pickup</span>
+                    <span className="text-gray-600">Pickup</span>
                     <span className="font-medium text-green-600">Free</span>
                   </div>
                 )}
@@ -315,6 +339,7 @@ const OrderTracking = () => {
               </div>
 
               <div className="space-y-3">
+                <WhatsAppButton orderNumber={order.orderNumber} />
                 <Link
                   to="/shop"
                   className="w-full btn-primary block text-center"
