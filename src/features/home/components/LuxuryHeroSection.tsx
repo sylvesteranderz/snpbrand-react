@@ -59,13 +59,17 @@ const LuxuryHeroSection = () => {
     },
     {
       id: 2,
-      image: '/images/bg-2-900.webp',
-      panel: { image: '/images/bg-2-900.webp', alt: 'Blue patterned shirt with matching denim slippers', style: 'cover' },
+      fullscreen: true,
+      panel: { image: '/images/OutfitSet-1125.webp', alt: 'White, black and brown ribbed tops with matching leather cross-strap slippers', style: 'photo', position: '50% 88%' },
+      mobileImage: '/images/OutfitSet-mobile.webp',
+      mobileSize: '100% auto',
+      // Slides the photo up on short phones so the slippers stay above the text
+      mobilePosition: '50% min(0px, calc((100vh - 844px) * 0.6))',
       // title: 'SnP BRAND',
       titleHighlight: 'Complete',
       subtitle: "Your Look",
       description: 'Top and slippers, ₵430 for both.',
-      buttonText: 'SHOP THE COLLECTION',
+      buttonText: 'SHOP NOW',
     },
     {
       id: 3,
