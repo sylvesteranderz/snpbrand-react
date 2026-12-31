@@ -6,6 +6,7 @@ import { Swiper, SwiperSlide } from 'swiper/react'
 import { Thumbs, Navigation } from 'swiper/modules'
 import { useCart } from '@/features/cart/hooks/useCartSupabase'
 import { useWishlist } from '@/features/wishlist/hooks/useWishlistSupabase'
+import RelatedProducts from '@/features/products/components/RelatedProducts'
 import { useProducts } from '@/features/products/hooks/useProductsSupabase'
 import { formatPrice } from '@/utils/currency'
 import { Product } from '@/types'
@@ -54,6 +55,13 @@ const ProductDetail = () => {
 
     fetchProduct();
   }, [id, products]);
+
+  // Moving from one product to another keeps this page mounted, so clear the last product's choices
+  useEffect(() => {
+    setSelectedSize('')
+    setQuantity(1)
+    setSelectedImage(0)
+  }, [id])
 
   // Check wishlist status on mount
   useEffect(() => {
@@ -373,6 +381,8 @@ const ProductDetail = () => {
             )}
           </motion.div>
         </div>
+
+        <RelatedProducts product={product} />
       </div>
     </motion.div>
   )
