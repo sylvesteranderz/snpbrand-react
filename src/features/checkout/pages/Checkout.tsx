@@ -43,6 +43,9 @@ const retryOnAbort = async <T,>(fn: () => Promise<T>, maxRetries = 2, delayMs = 
   throw new Error('Retry exhausted') // unreachable, satisfies TS
 }
 
+// Temporarily off. Set to true to show the gift bag option at checkout again.
+const GIFT_BAG_ENABLED = false
+
 const Checkout = () => {
   const { items, totalPrice, clearCart } = useCart()
   const [currentStep, setCurrentStep] = useState(1)
@@ -63,8 +66,8 @@ const Checkout = () => {
   const [isApplyingDiscount, setIsApplyingDiscount] = useState(false)
 
   // Gift bag state (follows same pattern as discountCode/discountData)
-  const [giftBag /*, setGiftBag */] = useState(false)
-  const [giftNote /*, setGiftNote */] = useState('')
+  const [giftBag, setGiftBag] = useState(false)
+  const [giftNote, setGiftNote] = useState('')
 
   const [formData, setFormData] = useState<FormData>({
     firstName: '',
@@ -958,40 +961,42 @@ const Checkout = () => {
               )}
 
               {/* Gift Bag Option — available to all users */}
-              {/* <div className="mb-6">
-                <label className="flex items-center gap-3 cursor-pointer select-none p-3 rounded-lg border border-gray-200 hover:border-primary-300 transition-colors">
-                  <input
-                    type="checkbox"
-                    id="gift-bag-toggle"
-                    checked={giftBag}
-                    onChange={e => {
-                      setGiftBag(e.target.checked)
-                      if (!e.target.checked) setGiftNote('')
-                    }}
-                    className="w-4 h-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
-                  />
-                  <span className="text-sm font-medium text-gray-700">
-                    🎁 Add a gift bag{' '}
-                    <span className="text-gray-500">(+{formatPrice(GIFT_BAG_PRICE)})</span>
-                  </span>
-                </label>
-                {giftBag && (
-                  <div className="mt-3">
-                    <label htmlFor="gift-note" className="block text-xs font-medium text-gray-600 mb-1.5">
-                      Gift message <span className="text-gray-400">(optional)</span>
-                    </label>
-                    <textarea
-                      id="gift-note"
-                      value={giftNote}
-                      onChange={e => setGiftNote(e.target.value)}
-                      placeholder="e.g. Happy Birthday! Enjoy your gift 🎉"
-                      rows={3}
-                      maxLength={300}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+              {GIFT_BAG_ENABLED && (
+                <div className="mb-6">
+                  <label className="flex items-center gap-3 cursor-pointer select-none p-3 rounded-lg border border-gray-200 hover:border-primary-300 transition-colors">
+                    <input
+                      type="checkbox"
+                      id="gift-bag-toggle"
+                      checked={giftBag}
+                      onChange={e => {
+                        setGiftBag(e.target.checked)
+                        if (!e.target.checked) setGiftNote('')
+                      }}
+                      className="w-4 h-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
                     />
-                  </div>
-                )}
-              </div> */}
+                    <span className="text-sm font-medium text-gray-700">
+                      🎁 Add a gift bag{' '}
+                      <span className="text-gray-500">(+{formatPrice(GIFT_BAG_PRICE)})</span>
+                    </span>
+                  </label>
+                  {giftBag && (
+                    <div className="mt-3">
+                      <label htmlFor="gift-note" className="block text-xs font-medium text-gray-600 mb-1.5">
+                        Gift message <span className="text-gray-400">(optional)</span>
+                      </label>
+                      <textarea
+                        id="gift-note"
+                        value={giftNote}
+                        onChange={e => setGiftNote(e.target.value)}
+                        placeholder="e.g. Happy Birthday! Enjoy your gift 🎉"
+                        rows={3}
+                        maxLength={300}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="mb-6 p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-2">
