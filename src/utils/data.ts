@@ -379,7 +379,7 @@ export const subcategories = {
 }
 
 export const contactInfo = {
-  phone: '+233535257601',
+  phone: '+233 24 324 0155',
   email: 'snpslides@gmail.com',
   address: 'Accra/Kumasi',
   hours: 'Mon-Fri: 9AM-6PM, Sat: 10AM-4PM, Sun: Closed'
