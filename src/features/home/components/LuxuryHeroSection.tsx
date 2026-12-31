@@ -27,11 +27,17 @@ const LuxuryHeroSection = () => {
     subtitle?: string
     description?: string
     image?: string
-    /** Desktop split-screen panel: 'cover' fills the height over a blurred copy, 'cutout' sits on a gold background. */
-    panel?: { image: string; alt: string; style: 'cover' | 'cutout' }
+    /**
+     * Desktop split-screen panel: 'photo' fills the panel, 'cover' fits the whole photo over a blurred copy,
+     * 'cutout' sits on a gold background. `position` is the CSS object-position for 'photo'.
+     */
+    panel: { image: string; alt: string; style: 'photo' | 'cover' | 'cutout'; position?: string }
     buttonText?: string
+    /** On phones, show `mobileImage` behind the text instead of an inline image */
     fullscreen?: boolean
     mobileImage?: string
+    mobileSize?: string
+    mobilePosition?: string
     type?: string
     features?: Array<{ id: number; icon: React.ReactNode; text: string }>
   }> = [
@@ -67,8 +73,11 @@ const LuxuryHeroSection = () => {
       titleHighlight: 'Premium',
       subtitle: "WALK DON'T HIDE",
       description: 'Style that rises to make every eye fall',
-      image: '/images/SlippersBg-1920.webp',
-      mobileImage: '/images/Background2-1080.webp', // Add mobile-specific image
+      panel: { image: '/images/SlippersBg-1920.webp', alt: 'Cream and black woven cross-strap slippers', style: 'photo', position: '50% 38%' },
+      mobileImage: '/images/Background2-1080.webp',
+      // Sized and shifted up so the face clears the text on short screens
+      mobileSize: '125% auto',
+      mobilePosition: '50% -50px',
       buttonText: 'SHOP NOW',
       // features: [
       //   { id: 1, icon: <Star className="w-6 h-6" />, text: 'Premium Quality' },
@@ -83,8 +92,11 @@ const LuxuryHeroSection = () => {
       titleHighlight: 'SLIDES',
       subtitle: "Feel and walk confidently",
       description: 'Style that rises to make every eye fall',
-      image: '/images/FeetBackground-1920.webp',
-      mobileImage: '/images/bg-2-900.webp', // Add mobile-specific image
+      panel: { image: '/images/FeetBackground-1920.webp', alt: 'Woven slipper worn on a wooden stool', style: 'photo', position: '50% 25%' },
+      mobileImage: '/images/FeetBackground-1920.webp',
+      // Keeps the whole slipper in frame, above the text
+      mobileSize: '138% auto',
+      mobilePosition: '31% -60px',
       buttonText: 'SHOP NOW',
       features: [
         { id: 1, icon: <Star className="w-6 h-6" />, text: 'Premium Quality' },
@@ -114,7 +126,7 @@ const LuxuryHeroSection = () => {
             onSlideChange={(swiper) => markLoaded(swiper.realIndex, slides.length)}
           >
             {slides.map((slide, index) => (
-              <SwiperSlide key={slide.id} className={slide.panel ? 'lg:!h-auto' : ''}>
+              <SwiperSlide key={slide.id} className="lg:!h-auto">
                 {slide.type === 'outfit' ? (
                   // Outfit Slide - Enhanced with better mobile support
                   <div className="bg-gradient-to-br from-primary-50  via-amber-50 to-orange-50 flex items-center py-4 md:py-6 overflow-hidden">
@@ -362,78 +374,73 @@ const LuxuryHeroSection = () => {
                 ) : (
                   <>
                     {/* Regular Slide */}
-                    {/* If this slide is fullscreen, render its image as a full-viewport background */}
+                    {/* Phones: the photo fills the slide, fading to black behind the text at the bottom.
+                        !absolute is needed because index.css makes direct children of a slide position: relative. */}
                     {slide.fullscreen && (
                       <>
-                        {/* Desktop Background */}
                         <div
-                          className="hidden lg:block absolute inset-0 z-0 bg-center bg-cover bg-no-repeat hero-fullscreen-bg"
+                          className="lg:hidden !absolute inset-0 bg-black bg-no-repeat"
                           style={{
-                            backgroundImage: loadedSlides.has(index) ? `url(${slide.image})` : undefined,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center center'
+                            backgroundImage: loadedSlides.has(index) ? `url(${slide.mobileImage})` : undefined,
+                            backgroundSize: slide.mobileSize || 'cover',
+                            backgroundPosition: slide.mobilePosition || 'center'
                           }}
                         />
-                        {/* Mobile Background */}
-                        <div
-                          className="lg:hidden absolute inset-0 z-0 bg-center bg-cover bg-no-repeat hero-fullscreen-bg"
-                          style={{
-                            backgroundImage: loadedSlides.has(index) ? `url(${slide.mobileImage || slide.image})` : undefined,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center center'
-                          }}
-                        />
-                        {/* Enhanced dark gradient overlay to improve text contrast */}
-                        <div className="absolute inset-0 z-10 bg-gradient-to-r from-black/50 via-black/40 to-transparent pointer-events-none" />
+                        <div className="lg:hidden !absolute inset-0 bg-gradient-to-t from-black from-30% via-black/60 via-50% to-transparent to-75% pointer-events-none" />
                       </>
                     )}
                     {/* Desktop split screen: the header covers the top 1.5rem of the slide, so centre within what is visible */}
-                    {slide.panel && (
-                      <div className={`hidden lg:block !absolute inset-y-0 !left-1/2 !w-1/2 overflow-hidden ${slide.panel.style === 'cutout' ? 'bg-gradient-to-br from-primary-50 to-primary-200' : 'bg-gray-900'}`}>
-                        {slide.panel.style === 'cover' && loadedSlides.has(index) && (
-                          <img
-                            src={slide.panel.image}
-                            alt=""
-                            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70"
-                          />
-                        )}
-                        <motion.div
-                          initial={{ opacity: 0, x: 100, scale: 0.8 }}
-                          animate={{ opacity: 1, x: 0, scale: 1 }}
-                          transition={{ duration: 1.2, delay: 0.3 }}
-                          className="absolute inset-x-0 top-6 h-[calc(100vh-6.5rem)] flex items-center justify-center"
-                        >
-                          <img
-                            src={loadedSlides.has(index) ? slide.panel.image : undefined}
-                            alt={slide.panel.alt}
-                            fetchPriority={index === 0 ? 'high' : 'auto'}
-                            decoding="async"
-                            className={slide.panel.style === 'cutout' ? 'h-3/5 max-h-[500px] object-contain drop-shadow-2xl' : 'w-full h-full object-contain'}
-                          />
-                        </motion.div>
-                      </div>
-                    )}
-                    <div className={`flex flex-col lg:flex-row items-center ${slide.panel ? 'lg:!items-start lg:!min-h-screen lg:!p-0' : ''} ${slide.id === 1 ? 'py-2 lg:py-3' : 'min-h-screen pt-12 pb-4 lg:pt-16 lg:pb-8'} relative z-30 ${slide.id === 1 ? 'justify-center' : 'justify-center'}`}>
+                    <div className={`hidden lg:block !absolute inset-y-0 !left-1/2 !w-1/2 overflow-hidden ${slide.panel.style === 'cutout' ? 'bg-gradient-to-br from-primary-50 to-primary-200' : 'bg-gray-900'}`}>
+                      {slide.panel.style === 'cover' && loadedSlides.has(index) && (
+                        <img
+                          src={slide.panel.image}
+                          alt=""
+                          className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70"
+                        />
+                      )}
+                      {slide.panel.style === 'photo' ? (
+                        <img
+                          src={loadedSlides.has(index) ? slide.panel.image : undefined}
+                          alt={slide.panel.alt}
+                          decoding="async"
+                          className="absolute inset-0 w-full h-full object-cover"
+                          style={{ objectPosition: slide.panel.position }}
+                        />
+                      ) : (
+                      <motion.div
+                        initial={{ opacity: 0, x: 100, scale: 0.8 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        transition={{ duration: 1.2, delay: 0.3 }}
+                        className="absolute inset-x-0 top-6 h-[calc(100vh-6.5rem)] flex items-center justify-center"
+                      >
+                        <img
+                          src={loadedSlides.has(index) ? slide.panel.image : undefined}
+                          alt={slide.panel.alt}
+                          fetchPriority={index === 0 ? 'high' : 'auto'}
+                          decoding="async"
+                          className={slide.panel.style === 'cutout' ? 'h-3/5 max-h-[500px] object-contain drop-shadow-2xl' : 'w-full h-full object-contain'}
+                        />
+                      </motion.div>
+                      )}
+                    </div>
+                    <div className={`flex flex-col lg:flex-row items-center lg:!items-start lg:!min-h-screen lg:!p-0 ${slide.id === 1 ? 'py-2' : slide.fullscreen ? 'min-h-screen pb-24' : 'min-h-screen pt-12 pb-4'} relative z-30 ${slide.fullscreen ? 'justify-end lg:justify-center' : 'justify-center'}`}>
                       {/* Image */}
                       {!slide.fullscreen && (
                         <motion.div
                           initial={{ opacity: 0, x: 100, scale: 0.8 }}
                           animate={{ opacity: 1, x: 0, scale: 1 }}
                           transition={{ duration: 1.2, delay: 0.3 }}
-                          className={`w-full lg:w-3/5 px-4 lg:px-8 z-20 relative order-1 lg:order-2 ${slide.panel ? 'lg:hidden' : ''} ${slide.id === 1 ? 'ml-8 lg:ml-0 -mt-12 lg:-mt-16' : ''}`}
+                          className={`w-full px-4 z-20 relative order-1 lg:hidden ${slide.id === 1 ? 'ml-8 -mt-12' : ''}`}
                         >
                           <div className="relative">
                             <div className="circle-image-wrapper mx-auto relative z-10">
-                              {/* If slide is fullscreen we already use it as background, so hide the inline image */}
-                              {slide.fullscreen ? null : (
-                                <img
-                                  src={loadedSlides.has(index) ? slide.image : undefined}
-                                  alt={`${slide.title} product`}
-                                  fetchPriority={index === 0 ? 'high' : 'auto'}
-                                  decoding="async"
-                                  className="circle-image relative z-10 object-contain max-h-[500px] lg:max-h-[450px] mx-auto"
-                                />
-                              )}
+                              <img
+                                src={loadedSlides.has(index) ? slide.image : undefined}
+                                alt={slide.panel.alt}
+                                fetchPriority={index === 0 ? 'high' : 'auto'}
+                                decoding="async"
+                                className="circle-image relative z-10 object-contain max-h-[500px] mx-auto"
+                              />
                             </div>
                           </div>
                         </motion.div>
@@ -444,9 +451,9 @@ const LuxuryHeroSection = () => {
                         initial={{ opacity: 0, x: -100 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 1.2, delay: 0.5 }}
-                        className={`w-full ${slide.panel ? 'lg:container lg:!mx-auto lg:!mt-0 lg:!px-4 lg:!pt-6 lg:!text-left lg:h-[calc(100vh-5rem)] lg:!flex lg:items-center' : 'lg:w-full lg:px-8'} px-4 z-50 relative order-2 lg:order-1 ${slide.id === 1 ? 'ml-4 -mt-10' : 'text-center'} ${slide.fullscreen ? 'absolute inset-0 flex items-center justify-center' : ''}`}
+                        className={`w-full lg:container lg:!mx-auto lg:!mt-0 lg:!px-4 lg:!pt-6 lg:!text-left lg:h-[calc(100vh-5rem)] lg:!flex lg:items-center px-4 z-50 relative order-2 lg:order-1 ${slide.id === 1 ? 'ml-4 -mt-10' : 'text-center'}`}
                       >
-                        <div className={`max-w-2xl relative z-50 hero-content ${slide.panel ? 'lg:w-1/2 lg:!max-w-none lg:pr-8' : ''} ${slide.fullscreen ? 'mx-auto text-center hero-text-overlay' : ''}`}>
+                        <div className={`max-w-2xl relative z-50 hero-content lg:w-1/2 lg:!max-w-none lg:pr-8 ${slide.fullscreen ? 'max-lg:mx-auto max-lg:text-white' : ''}`}>
 
                           {/* Title */}
                           <motion.div
@@ -459,7 +466,7 @@ const LuxuryHeroSection = () => {
                               stiffness: 100,
                               damping: 15
                             }}
-                            className={`${slide.fullscreen ? 'text-white text-shadow-lg' : 'text-black'} text-5xl ${slide.panel ? 'xl:text-6xl' : 'lg:text-6xl'} font-bold uppercase tracking-wider mb-2 hero-subtitle`}
+                            className={`${slide.fullscreen ? 'lg:text-black 2xl:text-6xl' : 'text-black xl:text-6xl'} text-5xl font-bold uppercase tracking-wider mb-2 hero-subtitle`}
                           >
                             <motion.span
                               initial={{ opacity: 0, x: -30 }}
@@ -469,7 +476,7 @@ const LuxuryHeroSection = () => {
                               {slide.title}{' '}
                             </motion.span>
                             <motion.span
-                              className={`${slide.fullscreen ? 'text-primary-400 text-shadow-lg' : 'text-primary-500'}`}
+                              className="text-primary-500"
                               initial={{ opacity: 0, x: 30, scale: 0.5 }}
                               animate={{ opacity: 1, x: 0, scale: 1 }}
                               transition={{
@@ -498,7 +505,7 @@ const LuxuryHeroSection = () => {
                             className="mb-6 hero-title"
                           >
                             <motion.h1
-                              className={`text-5xl lg:text-7xl xl:text-8xl font-black leading-tight ${slide.fullscreen ? 'text-white text-shadow-xl' : 'text-black'} hero-text`}
+                              className={`text-5xl lg:text-7xl font-black leading-tight text-black ${slide.fullscreen ? 'max-lg:text-white 2xl:text-8xl' : 'xl:text-8xl'} hero-text`}
                               initial={{ opacity: 0, scale: 0.5 }}
                               animate={{ opacity: 1, scale: 1 }}
                               transition={{
@@ -509,7 +516,7 @@ const LuxuryHeroSection = () => {
                               }}
                               whileHover={{
                                 scale: 1.05,
-                                textShadow: slide.fullscreen ? "0 0 20px rgba(255,255,255,0.5)" : "0 0 20px rgba(0,0,0,0.3)"
+                                textShadow: "0 0 20px rgba(0,0,0,0.3)"
                               }}
                             >
                               {(slide.subtitle || '').split(' ').map((word, index) => (
@@ -544,13 +551,13 @@ const LuxuryHeroSection = () => {
                             className="mb-4 hero-description -mt-2"
                           >
                             <motion.div
-                              className="w-16 h-px bg-gray-300 mb-4"
+                              className={`w-16 h-px bg-gray-300 mb-4 ${slide.fullscreen ? 'max-lg:mx-auto' : ''}`}
                               initial={{ width: 0 }}
                               animate={{ width: 64 }}
                               transition={{ duration: 1, delay: 1.8 }}
                             ></motion.div>
                             <motion.p
-                              className={`text-lg leading-relaxed max-w-lg ${slide.fullscreen ? 'text-white text-shadow-lg' : 'text-gray-700'}`}
+                              className={`text-lg leading-relaxed max-w-lg text-gray-700 ${slide.fullscreen ? 'max-lg:text-white max-lg:mx-auto' : ''}`}
                               initial={{ opacity: 0, y: 30 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{
@@ -559,10 +566,7 @@ const LuxuryHeroSection = () => {
                                 type: "spring",
                                 stiffness: 80
                               }}
-                              whileHover={{
-                                scale: 1.02,
-                                color: slide.fullscreen ? "#ffffff" : "#000000"
-                              }}
+                              whileHover={{ scale: 1.02 }}
                             >
                               {slide.description}
                             </motion.p>
@@ -591,7 +595,7 @@ const LuxuryHeroSection = () => {
                                   y: -2
                                 }}
                                 whileTap={{ scale: 0.95 }}
-                                className="bg-black text-white px-8 py-4 font-bold text-lg uppercase tracking-wider inline-flex items-center justify-center space-x-2 shadow-2xl transition-all duration-300"
+                                className={`bg-black text-white ${slide.fullscreen ? 'max-lg:!bg-primary-500 max-lg:!text-black' : ''} px-8 py-4 font-bold text-lg uppercase tracking-wider inline-flex items-center justify-center space-x-2 shadow-2xl transition-all duration-300`}
                               >
                                 <motion.span
                                   className="mr-2"
@@ -615,14 +619,14 @@ const LuxuryHeroSection = () => {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8, delay: 1.5 }}
-                            className="grid grid-cols-1 sm:grid-cols-3 gap-6"
+                            className={`grid grid-cols-1 sm:grid-cols-3 gap-6 ${slide.fullscreen ? 'max-lg:hidden' : ''}`}
                           >
                             {slide.features?.map((feature) => (
                               <div key={feature.id} className="flex items-center space-x-3">
                                 <div className="w-10 h-10 flex items-center justify-center rounded-full bg-primary-100 text-primary-600">
                                   {feature.icon}
                                 </div>
-                                <span className={`font-medium ${slide.fullscreen ? 'text-white text-shadow-md' : 'text-gray-800'}`}>{feature.text}</span>
+                                <span className="font-medium text-gray-800">{feature.text}</span>
                               </div>
                             ))}
                           </motion.div>
