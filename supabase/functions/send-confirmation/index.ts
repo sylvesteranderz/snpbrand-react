@@ -29,7 +29,7 @@ serve(async (req) => {
     // A direct frontend invocation via supabase.functions.invoke sends a flat payload
     const payload = await req.json()
 
-    let orderNumber, email, customerName, items, total, deliveryMethod, address, campus, estimatedDelivery
+    let orderNumber, email, customerName, items, total, deliveryMethod, address, campus
 
     // If payload contains 'record', it was invoked by a database trigger (Webhook)
     if (payload.record) {
@@ -42,10 +42,9 @@ serve(async (req) => {
       deliveryMethod = record.customer_info?.deliveryMethod
       address = record.customer_info?.address || ''
       campus = record.customer_info?.campus
-      estimatedDelivery = record.customer_info?.estimatedDelivery || '3-5 business days'
     } else {
       // It was invoked manually from the React Frontend
-      ({ orderNumber, customerName, email, items, total, deliveryMethod, address, campus, estimatedDelivery } = payload)
+      ({ orderNumber, customerName, email, items, total, deliveryMethod, address, campus } = payload)
     }
 
     if (!email) {
@@ -69,7 +68,7 @@ serve(async (req) => {
     `).join('')
 
     const deliveryHTML = deliveryMethod === 'pickup'
-      ? `<p style="margin: 4px 0; color: #555;">📍 Campus Pickup: <strong>${campus === 'knust' ? 'KNUST Campus, Kumasi — Jubilee Mall' : 'University of Ghana, Legon — Main Gate'}</strong></p>`
+      ? `<p style="margin: 4px 0; color: #555;">📍 Pickup point: <strong>${campus === 'knust' ? 'Ayeduase, Kumasi' : 'Evandy Hall, Legon Campus, Accra'}</strong></p>`
       : `<p style="margin: 4px 0; color: #555;">📦 Delivery to: <strong>${address}</strong></p>`
 
     const html = `
@@ -116,18 +115,23 @@ serve(async (req) => {
               <!-- Order meta -->
               <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f9f9f9; border-radius: 8px; padding: 20px; margin-bottom: 32px;">
                 <tr>
-                  <td style="padding: 6px 20px;">
-                    <p style="margin: 4px 0; color: #888; font-size: 13px;">ORDER NUMBER</p>
+                  <td style="padding: 6px 16px; width: 33.33%;">
+                    <p style="margin: 4px 0; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">ORDER NUMBER</p>
                     <p style="margin: 4px 0; color: #1a1a1a; font-size: 18px; font-weight: 700; letter-spacing: 1px;">${orderNumber}</p>
                   </td>
-                  <td style="padding: 6px 20px; border-left: 1px solid #eee;">
-                    <p style="margin: 4px 0; color: #888; font-size: 13px;">ESTIMATED DELIVERY</p>
-                    <p style="margin: 4px 0; color: #1a1a1a; font-size: 14px; font-weight: 600;">${estimatedDelivery}</p>
+                  <td style="padding: 6px 16px; border-left: 1px solid #eee; width: 33.33%;">
+                    <p style="margin: 4px 0; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">DELIVERY</p>
+                    <p style="margin: 4px 0; color: #1a1a1a; font-size: 14px; font-weight: 600;">Usually 1&#8211;3 days</p>
+                  </td>
+                  <td style="padding: 6px 16px; border-left: 1px solid #eee; width: 33.33%;">
+                    <p style="margin: 4px 0; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">QUESTIONS?</p>
+                    <p style="margin: 4px 0; color: #1a1a1a; font-size: 14px; font-weight: 600;">WhatsApp us</p>
+                    <p style="margin: 2px 0; color: #555; font-size: 13px;">${Deno.env.get('BUSINESS_WHATSAPP') ?? '+233 53 525 7601'}</p>
                   </td>
                 </tr>
               </table>
 
-              <!-- Items -->
+                            <!-- Items -->
               <p style="margin: 0 0 16px; font-size: 16px; font-weight: 600; color: #1a1a1a;">Order Summary</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${itemsHTML}
@@ -150,8 +154,28 @@ serve(async (req) => {
               <!-- Divider -->
               <hr style="border: none; border-top: 1px solid #f0f0f0; margin: 32px 0;">
 
-              <!-- Track order CTA (Commented out for now)
+              <!-- What happens next -->
+              <p style="margin: 0 0 16px; font-size: 16px; font-weight: 600; color: #1a1a1a;">What happens next?</p>
               <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #f0f0f0; vertical-align: top;">
+                    <p style="margin: 0; color: #1a1a1a; font-size: 14px; line-height: 1.5;"><span style="display: inline-block; background-color: #c9a84c; color: #1a1a1a; font-weight: 700; border-radius: 50%; width: 22px; height: 22px; text-align: center; line-height: 22px; margin-right: 10px; font-size: 12px; vertical-align: middle;">1</span>We pack your order and prepare it for dispatch.</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; border-bottom: 1px solid #f0f0f0; vertical-align: top;">
+                    <p style="margin: 0; color: #1a1a1a; font-size: 14px; line-height: 1.5;"><span style="display: inline-block; background-color: #c9a84c; color: #1a1a1a; font-weight: 700; border-radius: 50%; width: 22px; height: 22px; text-align: center; line-height: 22px; margin-right: 10px; font-size: 12px; vertical-align: middle;">2</span>You'll receive a WhatsApp message with your tracking or pickup details.</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px 0; vertical-align: top;">
+                    <p style="margin: 0; color: #1a1a1a; font-size: 14px; line-height: 1.5;"><span style="display: inline-block; background-color: #c9a84c; color: #1a1a1a; font-weight: 700; border-radius: 50%; width: 22px; height: 22px; text-align: center; line-height: 22px; margin-right: 10px; font-size: 12px; vertical-align: middle;">3</span>Receive your order and enjoy!</p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Track order CTA -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 32px;">
                 <tr>
                   <td align="center">
                     <a href="https://snpbrand.com/order-tracking/${orderNumber}"
@@ -161,7 +185,6 @@ serve(async (req) => {
                   </td>
                 </tr>
               </table>
-              -->
 
             </td>
           </tr>

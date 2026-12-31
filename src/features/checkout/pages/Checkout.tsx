@@ -6,6 +6,7 @@ import { useCart } from '@/features/cart/hooks/useCartSupabase'
 import { useAuth } from '@/features/auth/hooks/useAuthSupabase'
 import { OrderService } from '@/services/supabaseService'
 import { formatPrice } from '@/utils/currency'
+import { PICKUP_POINTS } from '@/features/orders/lib/fulfilment'
 import OrderConfirmation from '@/features/checkout/pages/OrderConfirmation'
 import { PAYSTACK_CONFIG } from '@/config/paystack'
 import { supabase } from '@/lib/supabase'
@@ -303,16 +304,6 @@ const Checkout = () => {
         throw new Error(`Invalid payment amount: GH₵${total} → ${pesewas} pesewas`)
       }
 
-      // Calculate estimated delivery for UI
-      const deliveryDate = new Date()
-      deliveryDate.setDate(deliveryDate.getDate() + 5)
-      const estimatedDelivery = deliveryDate.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      })
-
       const uiOrderData = {
         orderNumber: confirmedOrderNumber,
         customerInfo: formData,
@@ -329,8 +320,7 @@ const Checkout = () => {
         total,
         subtotal,
         discountCode: discountCode || null,
-        discountAmount: discountAmount || 0,
-        estimatedDelivery
+        discountAmount: discountAmount || 0
       }
 
       if (formData.paymentMethod === 'paystack') {
@@ -707,8 +697,8 @@ const Checkout = () => {
                               className="w-4 h-4 text-primary-600 focus:ring-primary-500 border-gray-300"
                             />
                             <div className="ml-3 flex-1">
-                              <span className="block text-sm font-medium text-gray-900">University of Ghana, Legon Campus</span>
-                              <span className="block text-xs text-gray-500 mt-0.5">Pickup at main gate or agreed location on campus</span>
+                              <span className="block text-sm font-medium text-gray-900">Accra (University of Ghana, Legon)</span>
+                              <span className="block text-xs text-gray-500 mt-0.5">Pickup at {PICKUP_POINTS.legon.place}</span>
                             </div>
                           </label>
                           <label className={`flex items-center p-4 border rounded-lg cursor-pointer transition-colors ${formData.campus === 'knust' ? 'border-primary-500 bg-white shadow-sm' : 'border-gray-300 bg-white hover:bg-gray-50'}`}>
@@ -721,8 +711,8 @@ const Checkout = () => {
                               className="w-4 h-4 text-primary-600 focus:ring-primary-500 border-gray-300"
                             />
                             <div className="ml-3 flex-1">
-                              <span className="block text-sm font-medium text-gray-900">KNUST Campus, Kumasi</span>
-                              <span className="block text-xs text-gray-500 mt-0.5">Pickup at Jubilee Mall or agreed location on campus</span>
+                              <span className="block text-sm font-medium text-gray-900">Kumasi (near KNUST)</span>
+                              <span className="block text-xs text-gray-500 mt-0.5">Pickup at {PICKUP_POINTS.knust.place}</span>
                             </div>
                           </label>
                         </div>

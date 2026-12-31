@@ -2,6 +2,8 @@ import { motion } from 'framer-motion'
 import { CheckCircle, Truck, Clock, MapPin, Phone, Mail, Tag } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '@/utils/currency'
+import { DELIVERY_TIME, getPickupPoint } from '@/features/orders/lib/fulfilment'
+import WhatsAppButton from '@/features/orders/components/WhatsAppButton'
 import { useAuth } from '@/features/auth/hooks/useAuthSupabase'
 
 interface OrderConfirmationProps {
@@ -16,6 +18,8 @@ interface OrderConfirmationProps {
     state: string
     zipCode: string
     country: string
+    deliveryMethod?: string
+    campus?: string
   }
   items: Array<{
     id: string
@@ -31,7 +35,6 @@ interface OrderConfirmationProps {
   subtotal: number
   discountCode?: string | null
   discountAmount?: number
-  estimatedDelivery: string
 }
 
 const OrderConfirmation = ({
@@ -42,10 +45,10 @@ const OrderConfirmation = ({
   total,
   subtotal,
   discountCode,
-  discountAmount = 0,
-  estimatedDelivery
+  discountAmount = 0
 }: OrderConfirmationProps) => {
   const { isAuthenticated } = useAuth()
+  const isPickup = customerInfo.deliveryMethod === 'pickup'
   /* Commented out as Order Tracking is disabled
   const steps = [
     {
@@ -186,25 +189,25 @@ const OrderConfirmation = ({
 
             {/* Delivery Information */}
             <div className="bg-white rounded-lg shadow-sm p-6 border">
-              <h2 className="text-xl font-semibold text-gray-900 mb-6">Delivery Information</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-6">{isPickup ? 'Pickup Information' : 'Delivery Information'}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div className="flex items-start space-x-3">
                     <MapPin className="w-5 h-5 text-primary-500 mt-1" />
                     <div>
-                      <h3 className="font-medium text-gray-900">Delivery Address</h3>
+                      <h3 className="font-medium text-gray-900">{isPickup ? 'Pickup Point' : 'Delivery Address'}</h3>
                       <p className="text-sm text-gray-600">
-                        {customerInfo.address}<br />
-                        {customerInfo.city}, {customerInfo.state} {customerInfo.zipCode}<br />
-                        {customerInfo.country}
+                        {isPickup
+                          ? getPickupPoint(customerInfo.campus)
+                          : [customerInfo.address, customerInfo.city].filter(Boolean).join(', ')}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
                     <Clock className="w-5 h-5 text-primary-500 mt-1" />
                     <div>
-                      <h3 className="font-medium text-gray-900">Estimated Delivery</h3>
-                      <p className="text-sm text-gray-600">{estimatedDelivery}</p>
+                      <h3 className="font-medium text-gray-900">{isPickup ? 'Ready In' : 'Delivery Time'}</h3>
+                      <p className="text-sm text-gray-600">Usually {DELIVERY_TIME}</p>
                     </div>
                   </div>
                 </div>
@@ -246,7 +249,7 @@ const OrderConfirmation = ({
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Shipping</span>
                   <span className="font-medium text-primary-600 text-sm italic">
-                    Would be calculated
+                    {isPickup ? 'Free' : 'Would be calculated'}
                   </span>
                 </div>
                 {discountCode && discountAmount > 0 && (
@@ -282,14 +285,13 @@ const OrderConfirmation = ({
               </div>
 
               <div className="space-y-3">
-                {/* 
                 <Link
                   to={`/order-tracking/${orderNumber}`}
                   className="w-full btn-primary block text-center"
                 >
                   Track Order
                 </Link>
-                */}
+                <WhatsAppButton orderNumber={orderNumber} />
                 <Link
                   to="/shop"
                   className="w-full btn-outline-primary block text-center"

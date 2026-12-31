@@ -51,6 +51,6 @@ export const getOrderStatusView = (order: OrderFacts): OrderStatusView => {
       if (order.paymentMethod === 'pay_on_delivery') {
         return { label: 'Order received', description: 'We have received your order.', badge: 'text-blue-700 bg-blue-100' }
       }
-      return { label: 'Awaiting payment', description: 'We have not received your payment yet.', badge: 'text-gray-700 bg-gray-100' }
+      return { label: 'Awaiting payment', description: 'We are waiting for your payment to be confirmed. If you just paid, refresh in a minute.', badge: 'text-gray-700 bg-gray-100' }
   }
 }
