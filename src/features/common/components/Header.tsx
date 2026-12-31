@@ -27,7 +27,7 @@ const Header = () => {
   const navigation = [
     { name: 'Home', href: '/' },
     { name: 'Shop', href: '/shop' },
-    { name: 'Blog', href: '/blog' },
+    // { name: 'Blog', href: '/blog' }, // Blog hidden for now (see also App.tsx)
     { name: 'Contact', href: '/contact' },
   ]
 
