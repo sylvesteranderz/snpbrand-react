@@ -66,7 +66,7 @@ const ProductCard = ({ product, className = '' }: ProductCardProps) => {
             New
           </div>
         )}
-        {product.isOnSale && product.discount && (
+        {product.isOnSale && !!product.discount && (
           <div className="bg-accent-500 text-white rounded-md px-2 py-1 text-xs font-medium">
             -{product.discount}%
           </div>
@@ -81,7 +81,7 @@ const ProductCard = ({ product, className = '' }: ProductCardProps) => {
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className="w-full h-40 sm:h-44 md:h-64 object-cover transition-transform duration-300 group-hover:scale-105"
+            className="w-full aspect-[4/5] object-contain"
           />
 
           {isActuallyOutOfStock && (
