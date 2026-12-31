@@ -9,9 +9,6 @@ const Footer = ({ className = '' }: FooterProps) => {
 
   const quickLinks = [
     { name: 'Home', href: '/' },
-    { name: 'About us', href: '/about' },
-    { name: 'Offer', href: '/offers' },
-    { name: 'Services', href: '/services' },
     { name: 'Contact Us', href: '/contact' },
   ]
 
