@@ -30,7 +30,7 @@ const Login = lazy(() => import('@/features/auth/pages/Login'))
 const Signup = lazy(() => import('@/features/auth/pages/Signup'))
 const Orders = lazy(() => import('@/features/orders/pages/Orders'))
 const Wishlist = lazy(() => import('@/features/wishlist/pages/Wishlist'))
-const Blog = lazy(() => import('@/features/blog/pages/Blog'))
+// const Blog = lazy(() => import('@/features/blog/pages/Blog')) // Blog hidden for now
 const Contact = lazy(() => import('@/features/common/pages/Contact'))
 const AnimatedSlipperDemo = lazy(() => import('@/features/home/pages/AnimatedSlipperDemo'))
 const VerificationPending = lazy(() => import('@/features/auth/pages/VerificationPending'))
@@ -121,7 +121,10 @@ const AppContent = () => {
             }
           />
           <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/blog" element={<Blog />} />
+          {/* Blog hidden for now. To bring it back, remove the redirect and uncomment
+              this route, the import above and the menu link in Header.tsx.
+          <Route path="/blog" element={<Blog />} /> */}
+          <Route path="/blog" element={<Navigate to="/" replace />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/animated-slipper" element={<AnimatedSlipperDemo />} />
         </Routes>
