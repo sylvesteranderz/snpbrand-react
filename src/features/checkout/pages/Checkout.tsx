@@ -63,8 +63,8 @@ const Checkout = () => {
   const [isApplyingDiscount, setIsApplyingDiscount] = useState(false)
 
   // Gift bag state (follows same pattern as discountCode/discountData)
-  const [giftBag, setGiftBag] = useState(false)
-  const [giftNote, setGiftNote] = useState('')
+  const [giftBag /*, setGiftBag */] = useState(false)
+  const [giftNote /*, setGiftNote */] = useState('')
 
   const [formData, setFormData] = useState<FormData>({
     firstName: '',
@@ -958,7 +958,7 @@ const Checkout = () => {
               )}
 
               {/* Gift Bag Option — available to all users */}
-              <div className="mb-6">
+              {/* <div className="mb-6">
                 <label className="flex items-center gap-3 cursor-pointer select-none p-3 rounded-lg border border-gray-200 hover:border-primary-300 transition-colors">
                   <input
                     type="checkbox"
@@ -991,7 +991,7 @@ const Checkout = () => {
                     />
                   </div>
                 )}
-              </div>
+              </div> */}
 
               <div className="mb-6 p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-2">
