@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { CheckCircle, Truck, Clock, MapPin, Phone, Mail, Tag } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '@/utils/currency'
+import { useAuth } from '@/features/auth/hooks/useAuthSupabase'
 
 interface OrderConfirmationProps {
   orderNumber: string
@@ -44,6 +45,7 @@ const OrderConfirmation = ({
   discountAmount = 0,
   estimatedDelivery
 }: OrderConfirmationProps) => {
+  const { isAuthenticated } = useAuth()
   /* Commented out as Order Tracking is disabled
   const steps = [
     {
@@ -294,12 +296,14 @@ const OrderConfirmation = ({
                 >
                   Continue Shopping
                 </Link>
-                <Link
-                  to="/account/orders"
-                  className="w-full btn-outline-primary block text-center"
-                >
-                  View All Orders
-                </Link>
+                {isAuthenticated && (
+                  <Link
+                    to="/orders"
+                    className="w-full btn-outline-primary block text-center"
+                  >
+                    View All Orders
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>

@@ -5,12 +5,15 @@ import { Link } from 'react-router-dom'
 import { formatPrice } from '@/utils/currency'
 import { useAuth } from '@/features/auth/hooks/useAuthSupabase'
 import { OrderService, UserProfileService } from '@/services/supabaseService'
+import { getOrderStatusView, getPaymentLabel, isPaid, isPaidOrder } from '@/features/orders/lib/orderStatus'
 
 interface Order {
   id: string
   orderNumber: string
   date: string
-  status: 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+  status: string
+  paymentStatus: string
+  deliveryMethod?: string
   total: number
   items: Array<{
     id: string
@@ -75,18 +78,22 @@ const Account = () => {
             orderNumber: order.order_number,
             date: order.created_at,
             status: order.status,
-            total: order.total_amount,
+            paymentStatus: order.payment_status,
+            deliveryMethod: order.shipping_address?.delivery_method,
+            total: Number(order.total_amount) || 0,
             paymentMethod: order.payment_method,
             items: order.items || []
           }))
           setOrders(mappedOrders)
 
-          // Update stats
+          // Only money actually received counts: unpaid checkouts and
+          // cancelled orders are left out of both figures.
           if (profileData) {
+            const paidOrders = mappedOrders.filter(isPaidOrder)
             setUserProfile(prev => prev ? ({
               ...prev,
-              totalOrders: mappedOrders.length,
-              totalSpent: mappedOrders.reduce((sum, order) => sum + order.total, 0)
+              totalOrders: paidOrders.length,
+              totalSpent: paidOrders.reduce((sum, order) => sum + order.total, 0)
             }) : null)
           }
 
@@ -98,23 +105,6 @@ const Account = () => {
 
     fetchData()
   }, [user?.id])
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'confirmed':
-        return 'text-blue-600 bg-blue-100'
-      case 'processing':
-        return 'text-primary-600 bg-primary-100'
-      case 'shipped':
-        return 'text-purple-600 bg-purple-100'
-      case 'delivered':
-        return 'text-green-600 bg-green-100'
-      case 'cancelled':
-        return 'text-red-600 bg-red-100'
-      default:
-        return 'text-gray-600 bg-gray-100'
-    }
-  }
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: User },
@@ -264,20 +254,20 @@ const Account = () => {
                         >
                           <div className="flex items-center space-x-4">
                             <img
-                              src={order.items[0].image}
-                              alt={order.items[0].name}
+                              src={order.items[0]?.image}
+                              alt={order.items[0]?.name || ''}
                               className="w-12 h-12 object-cover rounded-md"
                             />
                             <div>
-                              <h3 className="font-medium text-gray-900">{order.items[0].name}</h3>
+                              <h3 className="font-medium text-gray-900">{order.items[0]?.name || 'Order'}</h3>
                               <p className="text-sm text-gray-500">
                                 Order #{order.orderNumber} • {new Date(order.date).toLocaleDateString()}
                               </p>
                             </div>
                           </div>
                           <div className="flex items-center space-x-4">
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(order.status)}`}>
-                              {order.status}
+                            <span className={`px-3 py-1 text-xs font-medium rounded-full ${getOrderStatusView(order).badge}`}>
+                              {getOrderStatusView(order).label}
                             </span>
                             <span className="font-semibold text-gray-900">
                               {formatPrice(order.total)}
@@ -294,7 +284,7 @@ const Account = () => {
                     </div>
                     <div className="mt-6">
                       <Link
-                        to="/account/orders"
+                        to="/orders"
                         className="btn-outline-primary"
                       >
                         View All Orders
@@ -331,8 +321,8 @@ const Account = () => {
                             </p>
                           </div>
                           <div className="flex items-center space-x-4">
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(order.status)}`}>
-                              {order.status}
+                            <span className={`px-3 py-1 text-xs font-medium rounded-full ${getOrderStatusView(order).badge}`}>
+                              {getOrderStatusView(order).label}
                             </span>
                             <span className="text-lg font-semibold text-gray-900">
                               {formatPrice(order.total)}
@@ -367,17 +357,8 @@ const Account = () => {
 
                         <div className="mt-4 flex items-center justify-between">
                           <div className="flex items-center space-x-2">
-                            {order.paymentMethod === 'paystack' ? (
-                              <>
-                                <div className="w-2 h-2 bg-green-500 rounded-full" />
-                                <span className="text-sm text-gray-500">Paid Online</span>
-                              </>
-                            ) : (
-                              <>
-                                <div className="w-2 h-2 bg-blue-500 rounded-full" />
-                                <span className="text-sm text-gray-500">Pay on Delivery</span>
-                              </>
-                            )}
+                            <div className={`w-2 h-2 rounded-full ${isPaid(order) ? 'bg-green-500' : 'bg-gray-400'}`} />
+                            <span className="text-sm text-gray-500">{getPaymentLabel(order)}</span>
                           </div>
                           <div className="flex items-center space-x-2">
                             <Link
