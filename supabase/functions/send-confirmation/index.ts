@@ -192,7 +192,7 @@ serve(async (req) => {
           <!-- Footer -->
           <tr>
             <td style="background-color: #f9f9f9; padding: 24px 40px; text-align: center; border-top: 1px solid #eee;">
-              <p style="margin: 0 0 8px; color: #888; font-size: 13px;">Questions? Reply to this email or contact us on WhatsApp.</p>
+              <p style="margin: 0 0 8px; color: #888; font-size: 13px;">Questions? Message us on WhatsApp: <a href="https://wa.me/233243240155" style="color: #1a1a1a;">+233 24 324 0155</a></p>
               <p style="margin: 0; color: #bbb; font-size: 12px;">© 2025 SnpBrand. All rights reserved.</p>
             </td>
           </tr>
