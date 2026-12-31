@@ -27,6 +27,8 @@ const LuxuryHeroSection = () => {
     subtitle?: string
     description?: string
     image?: string
+    /** Desktop split-screen panel: 'cover' fills the height over a blurred copy, 'cutout' sits on a gold background. */
+    panel?: { image: string; alt: string; style: 'cover' | 'cutout' }
     buttonText?: string
     fullscreen?: boolean
     mobileImage?: string
@@ -40,6 +42,7 @@ const LuxuryHeroSection = () => {
       subtitle: "With Style",
       description: 'Style that rises to make every eye fall',
       image: '/images/SnPimage-1000.webp',
+      panel: { image: '/images/SnPimage-trimmed.webp', alt: 'SnP Brand green cross-strap slippers', style: 'cutout' },
       buttonText: 'SHOP NOW',
       // features: [
       //   { id: 1, icon: <Star className="w-6 h-6" />, text: 'Premium Quality' },
@@ -50,6 +53,7 @@ const LuxuryHeroSection = () => {
     {
       id: 2,
       image: '/images/bg-2-900.webp',
+      panel: { image: '/images/bg-2-900.webp', alt: 'Blue patterned shirt with matching denim slippers', style: 'cover' },
       // title: 'SnP BRAND',
       titleHighlight: 'Complete',
       subtitle: "Your Look",
@@ -110,7 +114,7 @@ const LuxuryHeroSection = () => {
             onSlideChange={(swiper) => markLoaded(swiper.realIndex, slides.length)}
           >
             {slides.map((slide, index) => (
-              <SwiperSlide key={slide.id}>
+              <SwiperSlide key={slide.id} className={slide.panel ? 'lg:!h-auto' : ''}>
                 {slide.type === 'outfit' ? (
                   // Outfit Slide - Enhanced with better mobile support
                   <div className="bg-gradient-to-br from-primary-50  via-amber-50 to-orange-50 flex items-center py-4 md:py-6 overflow-hidden">
@@ -383,14 +387,40 @@ const LuxuryHeroSection = () => {
                         <div className="absolute inset-0 z-10 bg-gradient-to-r from-black/50 via-black/40 to-transparent pointer-events-none" />
                       </>
                     )}
-                    <div className={`flex flex-col lg:flex-row items-center ${slide.id === 1 ? 'py-2 lg:py-3' : 'min-h-screen pt-12 pb-4 lg:pt-16 lg:pb-8'} relative z-30 ${slide.id === 1 ? 'justify-center' : 'justify-center'}`}>
+                    {/* Desktop split screen: the header covers the top 1.5rem of the slide, so centre within what is visible */}
+                    {slide.panel && (
+                      <div className={`hidden lg:block !absolute inset-y-0 !left-1/2 !w-1/2 overflow-hidden ${slide.panel.style === 'cutout' ? 'bg-gradient-to-br from-primary-50 to-primary-200' : 'bg-gray-900'}`}>
+                        {slide.panel.style === 'cover' && loadedSlides.has(index) && (
+                          <img
+                            src={slide.panel.image}
+                            alt=""
+                            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-70"
+                          />
+                        )}
+                        <motion.div
+                          initial={{ opacity: 0, x: 100, scale: 0.8 }}
+                          animate={{ opacity: 1, x: 0, scale: 1 }}
+                          transition={{ duration: 1.2, delay: 0.3 }}
+                          className="absolute inset-x-0 top-6 h-[calc(100vh-6.5rem)] flex items-center justify-center"
+                        >
+                          <img
+                            src={loadedSlides.has(index) ? slide.panel.image : undefined}
+                            alt={slide.panel.alt}
+                            fetchPriority={index === 0 ? 'high' : 'auto'}
+                            decoding="async"
+                            className={slide.panel.style === 'cutout' ? 'h-3/5 max-h-[500px] object-contain drop-shadow-2xl' : 'w-full h-full object-contain'}
+                          />
+                        </motion.div>
+                      </div>
+                    )}
+                    <div className={`flex flex-col lg:flex-row items-center ${slide.panel ? 'lg:!items-start lg:!min-h-screen lg:!p-0' : ''} ${slide.id === 1 ? 'py-2 lg:py-3' : 'min-h-screen pt-12 pb-4 lg:pt-16 lg:pb-8'} relative z-30 ${slide.id === 1 ? 'justify-center' : 'justify-center'}`}>
                       {/* Image */}
                       {!slide.fullscreen && (
                         <motion.div
                           initial={{ opacity: 0, x: 100, scale: 0.8 }}
                           animate={{ opacity: 1, x: 0, scale: 1 }}
                           transition={{ duration: 1.2, delay: 0.3 }}
-                          className={`w-full lg:w-3/5 px-4 lg:px-8 z-20 relative order-1 lg:order-2 ${slide.id === 1 ? 'ml-8 lg:ml-0 -mt-12 lg:-mt-16' : ''}`}
+                          className={`w-full lg:w-3/5 px-4 lg:px-8 z-20 relative order-1 lg:order-2 ${slide.panel ? 'lg:hidden' : ''} ${slide.id === 1 ? 'ml-8 lg:ml-0 -mt-12 lg:-mt-16' : ''}`}
                         >
                           <div className="relative">
                             <div className="circle-image-wrapper mx-auto relative z-10">
@@ -414,9 +444,9 @@ const LuxuryHeroSection = () => {
                         initial={{ opacity: 0, x: -100 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 1.2, delay: 0.5 }}
-                        className={`w-full ${slide.fullscreen ? 'lg:w-full' : 'lg:w-2/5'} px-4 lg:px-8 z-50 relative order-2 lg:order-1 ${slide.id === 1 ? 'lg:ml-16 ml-4 -mt-10 lg:-mt-12"' : 'text-center'} ${slide.fullscreen ? 'absolute inset-0 flex items-center justify-center' : ''}`}
+                        className={`w-full ${slide.panel ? 'lg:container lg:!mx-auto lg:!mt-0 lg:!px-4 lg:!pt-6 lg:!text-left lg:h-[calc(100vh-5rem)] lg:!flex lg:items-center' : 'lg:w-full lg:px-8'} px-4 z-50 relative order-2 lg:order-1 ${slide.id === 1 ? 'ml-4 -mt-10' : 'text-center'} ${slide.fullscreen ? 'absolute inset-0 flex items-center justify-center' : ''}`}
                       >
-                        <div className={`max-w-2xl relative z-50 hero-content ${slide.fullscreen ? 'mx-auto text-center hero-text-overlay' : ''}`}>
+                        <div className={`max-w-2xl relative z-50 hero-content ${slide.panel ? 'lg:w-1/2 lg:!max-w-none lg:pr-8' : ''} ${slide.fullscreen ? 'mx-auto text-center hero-text-overlay' : ''}`}>
 
                           {/* Title */}
                           <motion.div
@@ -429,7 +459,7 @@ const LuxuryHeroSection = () => {
                               stiffness: 100,
                               damping: 15
                             }}
-                            className={`${slide.fullscreen ? 'text-white text-shadow-lg' : 'text-black'} text-5xl lg:text-6xl font-bold uppercase tracking-wider mb-2 hero-subtitle`}
+                            className={`${slide.fullscreen ? 'text-white text-shadow-lg' : 'text-black'} text-5xl ${slide.panel ? 'xl:text-6xl' : 'lg:text-6xl'} font-bold uppercase tracking-wider mb-2 hero-subtitle`}
                           >
                             <motion.span
                               initial={{ opacity: 0, x: -30 }}
